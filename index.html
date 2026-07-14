@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#111827" />
+  <title>商业洞察每日复盘</title>
+  <style>
+    :root{
+      --bg:#f5f7fb;
+      --card:#ffffff;
+      --text:#172033;
+      --muted:#6b7280;
+      --line:#e5e7eb;
+      --primary:#111827;
+      --primary-soft:#eef2ff;
+      --danger:#b91c1c;
+      --radius:18px;
+      --shadow:0 10px 30px rgba(17,24,39,.08);
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",Arial,sans-serif}
+    body{min-height:100vh;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+    .app{max-width:760px;margin:0 auto;padding:18px 14px 36px}
+    .hero{
+      background:linear-gradient(145deg,#111827,#25324a);
+      color:white;border-radius:24px;padding:22px 20px;box-shadow:var(--shadow);
+      margin-bottom:16px;
+    }
+    .hero h1{font-size:25px;margin:0 0 6px;letter-spacing:.2px}
+    .hero p{margin:0;color:rgba(255,255,255,.76);font-size:14px;line-height:1.6}
+    .date-row{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:16px}
+    .date-row input,.date-row button{height:46px;border-radius:14px;border:1px solid rgba(255,255,255,.18)}
+    .date-row input{padding:0 13px;background:rgba(255,255,255,.1);color:white;font-size:15px}
+    .date-row button{padding:0 16px;background:white;color:#111827;font-weight:700}
+    .card{background:var(--card);border-radius:var(--radius);padding:18px 16px;margin:13px 0;box-shadow:0 5px 20px rgba(17,24,39,.06);border:1px solid rgba(229,231,235,.85)}
+    .card h2{font-size:17px;margin:0 0 12px}
+    .hint{font-size:13px;line-height:1.55;color:var(--muted);margin:-5px 0 10px}
+    label{display:block;font-size:14px;font-weight:700;margin:14px 0 7px}
+    textarea,input[type="text"],input[type="number"],select{
+      width:100%;border:1px solid var(--line);background:#fbfcfe;color:var(--text);
+      border-radius:14px;padding:12px 13px;font-size:15px;outline:none;
+    }
+    textarea{min-height:104px;resize:vertical;line-height:1.6}
+    textarea:focus,input:focus,select:focus{border-color:#94a3b8;background:white;box-shadow:0 0 0 3px rgba(148,163,184,.15)}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .score-wrap{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+    .score-btn{
+      border:1px solid var(--line);background:white;border-radius:12px;height:40px;font-weight:700;color:var(--muted)
+    }
+    .score-btn.active{background:var(--primary);color:white;border-color:var(--primary)}
+    .tags{display:flex;flex-wrap:wrap;gap:8px}
+    .tag{
+      border:1px solid var(--line);background:white;border-radius:999px;padding:8px 11px;font-size:13px;color:var(--muted)
+    }
+    .tag.active{background:var(--primary-soft);color:#3730a3;border-color:#c7d2fe;font-weight:700}
+    .actions{
+      position:fixed;left:0;right:0;bottom:0;background:rgba(245,247,251,.94);backdrop-filter:blur(16px);
+      border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:10
+    }
+    .actions-inner{max-width:760px;margin:auto;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+    .btn{height:48px;border:none;border-radius:15px;font-size:15px;font-weight:800}
+    .btn-primary{background:var(--primary);color:white}
+    .btn-secondary{background:white;color:var(--primary);border:1px solid var(--line)}
+    .btn-danger{background:#fff1f2;color:var(--danger);border:1px solid #fecdd3}
+    .small-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-top:10px}
+    .small-actions button{height:42px;border-radius:13px;border:1px solid var(--line);background:white;font-weight:700;color:#374151}
+    .history-item{border-top:1px solid var(--line);padding:13px 0}
+    .history-item:first-child{border-top:none;padding-top:0}
+    .history-head{display:flex;justify-content:space-between;gap:10px;align-items:center}
+    .history-date{font-weight:800}
+    .history-title{font-size:13px;color:var(--muted);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .history-tools{display:flex;gap:7px}
+    .history-tools button{border:1px solid var(--line);background:white;border-radius:10px;padding:7px 9px;font-size:12px}
+    .status{font-size:13px;color:var(--muted);text-align:center;margin:10px 0 0;min-height:20px}
+    details summary{font-weight:800;cursor:pointer}
+    .prompt-box{white-space:pre-wrap;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:14px;padding:13px;font-size:13px;line-height:1.65;color:#334155}
+    @media (max-width:520px){
+      .app{padding-left:11px;padding-right:11px}
+      .hero{padding:20px 16px}
+      .grid-2{grid-template-columns:1fr}
+      .small-actions{grid-template-columns:1fr 1fr}
+      .small-actions .wide{grid-column:1/-1}
+      .actions-inner{grid-template-columns:1fr 1fr}
+      .actions-inner .full{grid-column:1/-1}
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="hero">
+      <h1>商业洞察每日复盘</h1>
+      <p>记录异常、解释价差、提出假设、设计验证。每天留下一个真实市场信号。</p>
+      <div class="date-row">
+        <input id="reviewDate" type="date" />
+        <button id="todayBtn" type="button">今天</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>01｜今天观察到了什么</h2>
+      <label for="observation">异常、变化或值得注意的现象</label>
+      <textarea id="observation" placeholder="例如：同类产品价格差距很大；某类客户反复询问同一个问题；某家公司突然集中招聘某类岗位……"></textarea>
+
+      <label for="source">观察来源</label>
+      <input id="source" type="text" placeholder="文章、客户沟通、招聘信息、供应商报价、线下场景等" />
+
+      <label>信号类型</label>
+      <div class="tags" id="signalTags">
+        <button class="tag" data-value="需求变化">需求变化</button>
+        <button class="tag" data-value="价格异常">价格异常</button>
+        <button class="tag" data-value="客户抱怨">客户抱怨</button>
+        <button class="tag" data-value="渠道变化">渠道变化</button>
+        <button class="tag" data-value="技术变化">技术变化</button>
+        <button class="tag" data-value="政策趋势">政策趋势</button>
+        <button class="tag" data-value="岗位信号">岗位信号</button>
+        <button class="tag" data-value="其他">其他</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>02｜为什么值得关注</h2>
+      <label for="affected">谁正在受到影响</label>
+      <textarea id="affected" placeholder="具体到某类客户、企业、采购人员、供应商或消费者。"></textarea>
+
+      <label for="pain">他们遇到的核心痛点</label>
+      <textarea id="pain" placeholder="贵、慢、麻烦、不透明、不稳定、缺乏信任、交付差、信息不对称……"></textarea>
+
+      <label for="currentSolution">目前是怎么解决的</label>
+      <textarea id="currentSolution" placeholder="客户现在使用什么替代方案？为什么仍不满意？"></textarea>
+    </section>
+
+    <section class="card">
+      <h2>03｜价差与商业逻辑</h2>
+      <label for="valueGap">这个机会背后的“差”是什么</label>
+      <textarea id="valueGap" placeholder="信息差、地域差、时间差、服务差、渠道差、信任差、交付差、专业能力差……"></textarea>
+
+      <label for="paymentReason">客户为什么可能愿意付费</label>
+      <textarea id="paymentReason" placeholder="节省时间、降低风险、降低总成本、提高交付稳定性、获取稀缺资源等。"></textarea>
+
+      <label for="myAdvantage">我有哪些可利用的资源或优势</label>
+      <textarea id="myAdvantage" placeholder="应用化学、采购经验、供应商资源、英语、项目管理、新能源制造经验、AI工具等。"></textarea>
+    </section>
+
+    <section class="card">
+      <h2>04｜假设与验证</h2>
+      <label for="hypothesis">我的商业假设</label>
+      <textarea id="hypothesis" placeholder="如果我为某类客户提供……，他们可能愿意因为……而付费。"></textarea>
+
+      <label for="experiment">最小验证动作</label>
+      <textarea id="experiment" placeholder="7天内、不超过500元，可以完成什么测试？例如访谈10人、询价5家、发布测试页面、发送20封开发信。"></textarea>
+
+      <div class="grid-2">
+        <div>
+          <label for="successMetric">成功信号</label>
+          <textarea id="successMetric" placeholder="回复、留资、索样、询价、付费、转介绍等。"></textarea>
+        </div>
+        <div>
+          <label for="failureMetric">证伪条件</label>
+          <textarea id="failureMetric" placeholder="出现什么结果就说明假设暂时不成立？"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>05｜今日判断</h2>
+      <label>机会评分</label>
+      <div class="score-wrap" id="scoreWrap">
+        <button class="score-btn" data-score="1">1</button>
+        <button class="score-btn" data-score="2">2</button>
+        <button class="score-btn" data-score="3">3</button>
+        <button class="score-btn" data-score="4">4</button>
+        <button class="score-btn" data-score="5">5</button>
+      </div>
+
+      <label for="conclusion">今天的结论</label>
+      <textarea id="conclusion" placeholder="这是噪音、弱信号、值得继续观察，还是应该立即验证？"></textarea>
+
+      <label for="nextAction">明天或本周下一步</label>
+      <textarea id="nextAction" placeholder="只写一个最重要、可以执行的动作。"></textarea>
+    </section>
+
+
+    <section class="card">
+      <h2>临时草稿</h2>
+      <p class="hint">草稿用于临时保存未完成内容，保留 7 天。正式保存后的历史记录不会自动过期。</p>
+      <div id="draftInfo" class="prompt-box">当前没有草稿。</div>
+      <div class="small-actions">
+        <button id="restoreDraftBtn">恢复草稿</button>
+        <button id="deleteDraftBtn">删除草稿</button>
+        <button id="saveDraftCardBtn" class="wide">保存当前内容为草稿</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>发送给 ChatGPT</h2>
+      <p class="hint">点击“复制复盘”，然后直接粘贴到与我的对话中。</p>
+      <div id="promptPreview" class="prompt-box">填写内容后，这里会自动生成结构化复盘文本。</div>
+      <div class="small-actions">
+        <button id="copyBtn">复制复盘</button>
+        <button id="exportBtn">导出备份</button>
+        <button id="clearBtn" class="wide">清空当天内容</button>
+      </div>
+      <div class="status" id="status"></div>
+    </section>
+
+    <section class="card">
+      <details open>
+        <summary>历史记录</summary>
+        <div id="historyList" style="margin-top:14px"></div>
+      </details>
+    </section>
+  </main>
+
+  <div class="actions">
+    <div class="actions-inner">
+      <button class="btn btn-secondary" id="previewBtn">刷新预览</button>
+      <button class="btn btn-secondary" id="saveDraftBtn">保存草稿</button>
+      <button class="btn btn-primary full" id="saveBtn">正式保存今日复盘</button>
+    </div>
+  </div>
+
+<script>
+const fields = [
+  "observation","source","affected","pain","currentSolution","valueGap",
+  "paymentReason","myAdvantage","hypothesis","experiment","successMetric",
+  "failureMetric","conclusion","nextAction"
+];
+let selectedSignal = "";
+let selectedScore = 0;
+const STORAGE_KEY = "businessInsightDailyReviews_v1";
+const DRAFT_KEY = "businessInsightDailyDraft_v1";
+const DRAFT_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
+const $ = id => document.getElementById(id);
+const todayISO = () => {
+  const d = new Date();
+  const offset = d.getTimezoneOffset();
+  return new Date(d.getTime() - offset * 60000).toISOString().slice(0,10);
+};
+
+function getAllRecords(){
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); }
+  catch(e){ return {}; }
+}
+
+function getDraft(){
+  try{
+    const draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null");
+    if(!draft) return null;
+    const savedAt = new Date(draft.savedAt || 0).getTime();
+    if(!savedAt || Date.now() - savedAt > DRAFT_TTL_MS){
+      localStorage.removeItem(DRAFT_KEY);
+      return null;
+    }
+    return draft;
+  }catch(e){
+    localStorage.removeItem(DRAFT_KEY);
+    return null;
+  }
+}
+function renderDraftInfo(){
+  const draft = getDraft();
+  const box = $("draftInfo");
+  if(!draft){
+    box.textContent = "当前没有草稿。";
+    $("restoreDraftBtn").disabled = true;
+    $("deleteDraftBtn").disabled = true;
+    return;
+  }
+  const saved = new Date(draft.savedAt);
+  const expire = new Date(saved.getTime() + DRAFT_TTL_MS);
+  const fmt = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+  box.textContent = `草稿日期：${draft.date || "未选择"}\n保存时间：${fmt(saved)}\n到期时间：${fmt(expire)}\n\n${draft.observation || "尚未填写观察内容"}`;
+  $("restoreDraftBtn").disabled = false;
+  $("deleteDraftBtn").disabled = false;
+}
+function saveDraft(){
+  const draft = collect();
+  draft.savedAt = new Date().toISOString();
+  localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+  renderDraftInfo();
+  setStatus("草稿已保存，将保留 7 天");
+}
+function restoreDraft(){
+  const draft = getDraft();
+  if(!draft){ setStatus("草稿不存在或已过期"); renderDraftInfo(); return; }
+  $("reviewDate").value = draft.date || todayISO();
+  fill(draft);
+  updatePreview();
+  setStatus("草稿已恢复");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function deleteDraft(){
+  if(!getDraft()){ setStatus("当前没有草稿"); return; }
+  if(!confirm("确认删除当前草稿吗？")) return;
+  localStorage.removeItem(DRAFT_KEY);
+  renderDraftInfo();
+  setStatus("草稿已删除");
+}
+
+function setAllRecords(data){ localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+
+function collect(){
+  const data = { date: $("reviewDate").value, signal: selectedSignal, score: selectedScore };
+  fields.forEach(f => data[f] = $(f).value.trim());
+  data.updatedAt = new Date().toISOString();
+  return data;
+}
+function fill(data={}){
+  fields.forEach(f => $(f).value = data[f] || "");
+  selectedSignal = data.signal || "";
+  selectedScore = Number(data.score || 0);
+  document.querySelectorAll(".tag").forEach(b => b.classList.toggle("active", b.dataset.value === selectedSignal));
+  document.querySelectorAll(".score-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.score) === selectedScore));
+  updatePreview();
+}
+function formatReview(d){
+  return `【商业洞察每日复盘】
+日期：${d.date || ""}
+信号类型：${d.signal || "未选择"}
+机会评分：${d.score || "未评分"}/5
+
+一、今天观察到的异常
+${d.observation || "未填写"}
+
+观察来源：
+${d.source || "未填写"}
+
+二、谁受到影响
+${d.affected || "未填写"}
+
+三、核心痛点
+${d.pain || "未填写"}
+
+四、当前解决方案及缺陷
+${d.currentSolution || "未填写"}
+
+五、机会背后的价差/信息差
+${d.valueGap || "未填写"}
+
+六、客户可能愿意付费的原因
+${d.paymentReason || "未填写"}
+
+七、我的资源与优势
+${d.myAdvantage || "未填写"}
+
+八、商业假设
+${d.hypothesis || "未填写"}
+
+九、最小验证动作
+${d.experiment || "未填写"}
+
+成功信号：
+${d.successMetric || "未填写"}
+
+证伪条件：
+${d.failureMetric || "未填写"}
+
+十、今日结论
+${d.conclusion || "未填写"}
+
+十一、下一步行动
+${d.nextAction || "未填写"}
+
+请你以商业顾问的角度，帮我：
+1. 判断这是噪音、弱信号还是值得验证的机会；
+2. 检查我的逻辑漏洞和未经验证的假设；
+3. 提出一个成本更低、速度更快的验证方案；
+4. 给出明天最值得执行的一步。`;
+}
+function updatePreview(){ $("promptPreview").textContent = formatReview(collect()); }
+
+function loadDate(date){
+  const records = getAllRecords();
+  fill(records[date] || {});
+  $("reviewDate").value = date;
+  updatePreview();
+}
+function save(){
+  const d = collect();
+  if(!d.date){ setStatus("请先选择日期"); return; }
+  const records = getAllRecords();
+  records[d.date] = d;
+  setAllRecords(records);
+  renderHistory();
+  setStatus("已保存");
+}
+function setStatus(msg){
+  $("status").textContent = msg;
+  setTimeout(()=>{ if($("status").textContent===msg) $("status").textContent=""; },2200);
+}
+function renderHistory(){
+  const records = getAllRecords();
+  const dates = Object.keys(records).sort().reverse();
+  const box = $("historyList");
+  if(!dates.length){ box.innerHTML = '<div class="hint">暂无历史记录。</div>'; return; }
+  box.innerHTML = dates.map(date => {
+    const d = records[date];
+    const title = (d.observation || "未填写观察内容").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    return `<div class="history-item">
+      <div class="history-head">
+        <div style="min-width:0">
+          <div class="history-date">${date} · ${d.score || 0}/5</div>
+          <div class="history-title">${title}</div>
+        </div>
+        <div class="history-tools">
+          <button onclick="openRecord('${date}')">打开</button>
+          <button onclick="deleteRecord('${date}')">删除</button>
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+}
+window.openRecord = date => { $("reviewDate").value=date; loadDate(date); window.scrollTo({top:0,behavior:"smooth"}); };
+window.deleteRecord = date => {
+  if(!confirm(`确认删除 ${date} 的记录吗？`)) return;
+  const records = getAllRecords(); delete records[date]; setAllRecords(records);
+  renderHistory(); setStatus("记录已删除");
+};
+
+$("todayBtn").addEventListener("click",()=>{ $("reviewDate").value=todayISO(); loadDate(todayISO()); });
+$("reviewDate").addEventListener("change",e=>loadDate(e.target.value));
+fields.forEach(f => $(f).addEventListener("input",updatePreview));
+document.querySelectorAll(".tag").forEach(b=>b.addEventListener("click",()=>{
+  selectedSignal = selectedSignal === b.dataset.value ? "" : b.dataset.value;
+  document.querySelectorAll(".tag").forEach(x=>x.classList.toggle("active",x.dataset.value===selectedSignal));
+  updatePreview();
+}));
+document.querySelectorAll(".score-btn").forEach(b=>b.addEventListener("click",()=>{
+  selectedScore = Number(b.dataset.score);
+  document.querySelectorAll(".score-btn").forEach(x=>x.classList.toggle("active",Number(x.dataset.score)===selectedScore));
+  updatePreview();
+}));
+$("saveBtn").addEventListener("click",save);
+$("saveDraftBtn").addEventListener("click",saveDraft);
+$("saveDraftCardBtn").addEventListener("click",saveDraft);
+$("restoreDraftBtn").addEventListener("click",restoreDraft);
+$("deleteDraftBtn").addEventListener("click",deleteDraft);
+$("previewBtn").addEventListener("click",()=>{updatePreview();setStatus("预览已刷新")});
+$("copyBtn").addEventListener("click",async()=>{
+  const text = formatReview(collect());
+  try{ await navigator.clipboard.writeText(text); setStatus("已复制，可直接粘贴给 ChatGPT"); }
+  catch(e){
+    const ta=document.createElement("textarea"); ta.value=text; document.body.appendChild(ta); ta.select();
+    document.execCommand("copy"); ta.remove(); setStatus("已复制");
+  }
+});
+$("exportBtn").addEventListener("click",()=>{
+  const data = JSON.stringify(getAllRecords(),null,2);
+  const blob = new Blob([data],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+  a.download=`商业洞察复盘备份_${todayISO()}.json`; a.click(); URL.revokeObjectURL(a.href);
+  setStatus("备份已导出");
+});
+$("clearBtn").addEventListener("click",()=>{
+  if(!confirm("确认清空当前页面内容吗？已保存的历史记录不会自动删除。")) return;
+  fill({}); updatePreview(); setStatus("当前内容已清空");
+});
+
+$("reviewDate").value=todayISO();
+loadDate(todayISO());
+renderHistory();
+renderDraftInfo();
+</script>
+</body>
+</html>
